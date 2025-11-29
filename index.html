@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Waste Management System - Processing Archive</title>
+    <style>
+        /* 全局样式重置和基础设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 主体样式 - SCP风格简约设计 */
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #FFFFFF; /* 纯白背景 */
+            color: #000000;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 页面头部样式 */
+        .header {
+            background: #000000;
+            color: #FFFFFF;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #333333;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 12px;
+            color: #CCCCCC;
+        }
+
+        /* 导航标签样式 */
+        .nav-tabs {
+            display: flex;
+            background: #F5F5F5;
+            border-bottom: 1px solid #CCCCCC;
+            padding: 0 20px;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            margin-right: 5px;
+            background: #E0E0E0;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab:hover {
+            background: #CCCCCC;
+        }
+
+        .nav-tab.active {
+            background: #FFFFFF;
+            border-color: #CCCCCC;
+            border-bottom: 1px solid #FFFFFF;
+            margin-bottom: -1px;
+            color: #000000;
+        }
+
+        /* 主要内容区域样式 */
+        .main-content {
+            padding: 30px;
+            min-height: calc(100vh - 150px);
+            position: relative;
+        }
+
+        /* 文档容器样式 */
+        .document-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border: 1px solid #CCCCCC;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 文档显示控制 */
+        .document {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .document.active {
+            display: block;
+        }
+
+        /* 淡入效果 */
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        /* 头部样式 */
+        .doc-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333333;
+            padding-bottom: 20px;
+        }
+
+        .doc-header h2 {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #000000;
+        }
+
+        .doc-header .separator {
+            font-size: 12px;
+            color: #666666;
+            font-weight: normal;
+        }
+
+        /* 内容样式 */
+        .doc-content {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* 文字样式 */
+        .doc-content .field {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-left: 3px solid #333333;
+            background: #F9F9F9;
+        }
+
+        .doc-content .field-label {
+            font-weight: bold;
+            display: inline-block;
+            min-width: 180px;
+            color: #000000;
+        }
+
+        .doc-content .field-value {
+            color: #333333;
+        }
+
+        /* 高亮蚊子样式 */
+        .doc-content .highlight {
+            background: #FFFACD; 
+            padding: 2px 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .doc-content .highlight:hover {
+            background: #FFFF00; 
+            transform: scale(1.02);
+        }
+
+        /* 报告文本边框 */
+        .doc-content .important {
+            border-left-color: #DC2626;
+            background: #FFF5F5;
+        }
+
+        /* 图像容器样式 */
+        .cctv-container {
+            margin: 30px 0;
+            text-align: center;
+            position: relative;
+            border: 2px solid #333333;
+            padding: 10px;
+            background: #F5F5F5;
+        }
+
+        .cctv-image {
+            max-width: 100%;
+            height: auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #000000;
+        }
+
+        .cctv-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 图片的覆盖信息样式 */
+        .cctv-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            color: #FFFFFF;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            font-size: 12px;
+            text-align: left;
+            font-family: monospace;
+        }
+
+        /* Footnote样式 */
+        .footer {
+            background: #000000;
+            color: #FFFFFF;
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            border-top: 2px solid #333333;
+        }
+
+        .footer .system-info {
+            margin-bottom: 5px;
+        }
+
+        .footer .security-level {
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+
+        /* 时间线组件样式 */
+        .timeline {
+            margin: 40px 0;
+            padding: 20px;
+            background: #F5F5F5;
+            border: 1px solid #CCCCCC;
+            border-radius: 4px;
+        }
+
+        .timeline h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #000000;
+            font-weight: bold;
+        }
+
+        .timeline-bar {
+            height: 20px;
+            background: #E0E0E0;
+            border: 1px solid #999999;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            background: #333333;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .timeline-markers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #666666;
+            font-weight: bold;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .document-container {
+                padding: 20px;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+                padding: 0 10px;
+            }
+            
+            .nav-tab {
+                padding: 10px 15px;
+                font-size: 12px;
+            }
+            
+            .doc-content .field-label {
+                min-width: 120px;
+                display: block;
+                margin-bottom: 5px;
+            }
+        }
+
+        /* 打印样式优化 */
+        @media print {
+            body {
+                background: #FFFFFF;
+            }
+            
+            .nav-tabs,
+            .timeline {
+                display: none;
+            }
+            
+            .document-container {
+                box-shadow: none;
+                border: 1px solid #000000;
+            }
+            
+            .document {
+                display: block !important;
+                page-break-after: always;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- 页面头部 -->
+    <header class="header">
+        <h1>URBAN WASTE MANAGEMENT SYSTEM</h1>
+        <div class="subtitle">PROCESSING ARCHIVE INTERFACE</div>
+    </header>
+
+    <!-- 导航标签 -->
+    <nav class="nav-tabs">
+        <div class="nav-tab active" data-doc="intake">INTAKE MANIFEST</div>
+        <div class="nav-tab" data-doc="cctv">CCTV DOCUMENTATION</div>
+        <div class="nav-tab" data-doc="report">PROCESSING REPORT</div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <div class="document-container">
+            <!-- 接收清单文档 -->
+            <div class="document active" id="intake">
+                <div class="doc-header">
+                    <div class="separator">==================================================</div>
+                    <h2>URBAN WASTE MANAGEMENT SYSTEM - ORGANIC INTAKE LOG</h2>
+                    <div class="separator">==================================================</div>
+                </div>
+                
+                <div class="doc-content">
+                    <div class="field">
+                        <span class="field-label">TRACKING ID:</span>
+                        <span class="field-value">WSTE-1205-THJ</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">ITEM DESCRIPTION:</span>
+                        <span class="field-value">MIXED ORGANIC DEBRIS (APPROX. 15CM)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">CLASSIFICATION:</span>
+                        <span class="field-value">RESIDUAL WASTE - NO SPECIAL HANDLING</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">ORIGIN:</span>
+                        <span class="field-value">RESIDENTIAL COLLECTION POINT - GRID SECTOR G-7</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">RECEIVING FACILITY:</span>
+                        <span class="field-value">NORTHGATE WASTE TRANSFER STATION</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">INTAKE TIMESTAMP:</span>
+                        <span class="field-value highlight">2025-11-22 06:17</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">OPERATOR:</span>
+                        <span class="field-value">ID: 7512 | Bouchard</span>
+                    </div>
+
+                    <!-- 重要系统备注 -->
+                    <div class="field important">
+                        <span class="field-label">SYSTEM NOTES:</span><br>
+                        <span class="field-value">
+                            - ITEM LOGGED INTO CENTRAL TRACKING DATABASE.<br>
+                            - BIOLOGICAL SIGNS: NEGATIVE.<br>
+                            - RECYCLABLE VALUE: NEGLIGIBLE.<br>
+                            - ROUTED FOR: <span class="highlight">THERMAL RECOVERY</span>.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 监控记录文档 -->
+            <div class="document" id="cctv">
+                <div class="doc-header">
+                    <div class="separator">------------------------------------------------------------------</div>
+                    <h2>FACILITY: NORTHGATE WASTE-TO-ENERGY PLANT // UNIT: INFEED CONVEYOR #3</h2>
+                    <div class="separator">------------------------------------------------------------------</div>
+                </div>
+                
+                <div class="doc-content">
+                    <div class="field">
+                        <span class="field-label">TIMESTAMP:</span>
+                        <span class="field-value">2025-11-22 08:22:41</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">STATUS:</span>
+                        <span class="field-value">OPERATIONAL</span>
+                    </div>
+
+                    <!-- CCTV图像显示区域 -->
+                    <div class="cctv-container">
+                        <img src="resources/cctv-image.png" alt="CCTV Feed" class="cctv-image">
+                        <div class="cctv-overlay">
+                            <div>【ARROW】 SUBJECT: WSTE-1205-THJ | ENTERING PRIMARY SHREDDER ZONE</div>
+                            <div>【SYSTEM STATUS】 <span class="highlight">FURNACE TEMP: 865°C</span> | THROUGHPUT: NOMINAL</div>
+                        </div>
+                    </div>
+
+                    <!-- 图像分析结果 -->
+                    <div class="field important">
+                        <span class="field-label">IMAGE ANALYSIS:</span><br>
+                        <span class="field-value">
+                            Subject identified entering primary shredder zone. Thermal signature nominal. 
+                            No anomalous readings detected. Processing proceeding within operational parameters.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 处理完成报告文档 -->
+            <div class="document" id="report">
+                <div class="doc-header">
+                    <div class="separator">==================================================</div>
+                    <h2>WASTE PROCESSING COMPLETION & CASE CLOSURE REPORT</h2>
+                    <div class="separator">==================================================</div>
+                </div>
+                
+                <div class="doc-content">
+                    <div class="field">
+                        <span class="field-label">TRACKING ID:</span>
+                        <span class="field-value">WSTE-1205-THJ</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">INITIAL MASS:</span>
+                        <span class="field-value">~20g (EST.)</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">FINAL PRODUCT:</span>
+                        <span class="field-value">INORGANIC ASH // COMBUSTION GASES</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">REMAINS DISPOSITION:</span>
+                        <span class="field-value">SECURED LANDFILL - CELL 4B</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">ENERGY RECOVERY EST:</span>
+                        <span class="field-value highlight">0.00015 kWh</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">CASE STATUS:</span>
+                        <span class="field-value" style="color: #DC2626; font-weight: bold; font-size: 16px;">【CLOSED】</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">CLOSURE TIMESTAMP:</span>
+                        <span class="field-value">2025-11-22 09:05</span>
+                    </div>
+
+                    <!-- 系统日志摘要 -->
+                    <div class="field important">
+                        <span class="field-label">SYSTEM LOG SUMMARY:</span><br>
+                        <span class="field-value">
+                            > THERMAL CONVERSION OF WSTE-1205-THJ PROCEEDED WITHOUT ANOMALY.<br>
+                            > ALL ORGANIC COMPONENTS FULLY OXIDIZED.<br>
+                            > CASE DOES NOT CONSTITUTE A SYSTEM OPERATIONAL DEVIATION.<br>
+                            > <strong>// SIGNATURE: Automated System Logger</strong>
+                        </span>
+                    </div>
+
+                    <!-- 处理脚注 -->
+                    <div style="margin-top: 30px; font-size: 10px; line-height: 1.4; color: #666666; font-style: italic;">
+                        FOOTNOTE: ANALYSIS OF INTAKE MANIFEST NOTES HIGH PROXIMITY TO CONTAMINANTS: 
+                        AMOXICILLIN, IBUPROFEN. ALL PHYSICAL TRACES OF INTERVENTIONS, BASED ON AN UNFALSIFIABLE 
+                        HYPOTHESIS, HAVE BEEN NEUTRALIZED BY THIS PROCESS. 
+                        HYPOTHESIS RELEVANCE: ZERO. EFFICIENCY IMPACT: ZERO.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 处理时间线组件 -->
+        <div class="timeline">
+            <h3>PROCESSING TIMELINE</h3>
+            <div class="timeline-bar">
+                <div class="timeline-progress" id="timeline-progress"></div>
+            </div>
+            <div class="timeline-markers">
+                <span>06:17 INTAKE</span>
+                <span>08:22 PROCESSING</span>
+                <span>09:05 COMPLETE</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚信息 -->
+    <footer class="footer">
+        <div class="system-info">
+            SYSTEM VERSION: 2.1.4 | ARCHIVE MODE: ACTIVE | 
+            <span class="security-level">SECURITY LEVEL: CONFIDENTIAL</span>
+        </div>
+        <div>ALL RECORDS SUBJECT TO AUTOMATED PROCESSING PROTOCOLS</div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
